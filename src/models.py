@@ -11,7 +11,8 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import (adjusted_mutual_info_score,
                              calinski_harabasz_score, davies_bouldin_score,
-                             homogeneity_score, silhouette_score)
+                             homogeneity_score, pairwise_distances,
+                             silhouette_score)
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import normalize
 
@@ -84,16 +85,26 @@ def group_posts(vectors, k, seed=SEED):
         normalize(vectors))
 
 
-def internal_scores(vectors, labels):
+def cosine_distances(vectors):
+    """Distance between every two posts, worked out once per method."""
+    apart = pairwise_distances(normalize(vectors), metric='cosine')
+    np.fill_diagonal(apart, 0)
+    return apart
+
+
+def internal_scores(vectors, labels, apart=None):
     """How tight the groups are, measured in the method's own space.
 
     K-means on unit vectors and cosine silhouette agree, because the squared
     Euclidean distance between unit vectors is 2 * (1 - cosine). The scores
-    can't be compared across methods, whose spaces differ.
+    can't be compared across methods, whose spaces differ. ``apart`` takes the
+    distances from ``cosine_distances``, to reuse them between groupings.
     """
     unit = normalize(vectors)
+    if apart is None:
+        apart = cosine_distances(vectors)
     return {
-        'silhouette': silhouette_score(unit, labels, metric='cosine'),
+        'silhouette': silhouette_score(apart, labels, metric='precomputed'),
         'davies_bouldin': davies_bouldin_score(unit, labels),
         'calinski_harabasz': calinski_harabasz_score(unit, labels),
     }
@@ -125,12 +136,13 @@ def score_grid(name, dim, vectors, subreddits, group_counts=GROUP_COUNTS):
     """Score one set of vectors for every group count; return rows, labels."""
     rows, labels = [], {}
     match = neighbour_match(vectors, subreddits)
+    apart = cosine_distances(vectors)
     for k in group_counts:
         found = group_posts(vectors, k)
         labels[k] = found
         rows.append({
             'method': name, 'dim': dim, 'n_clusters': k,
-            **internal_scores(vectors, found),
+            **internal_scores(vectors, found, apart),
             **subreddit_agreement(found, subreddits),
             'neighbour_match': match,
             'largest_group': np.bincount(found).max() / len(found),

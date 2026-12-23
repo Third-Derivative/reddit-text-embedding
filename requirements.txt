@@ -1,6 +1,7 @@
 numpy
 pandas
 scikit-learn
+threadpoolctl
 gensim
 nltk
 pytest

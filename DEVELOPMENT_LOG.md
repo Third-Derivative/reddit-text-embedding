@@ -20,3 +20,30 @@
   gone; the seed check took its number.
 - Dropped "fixed" and "robust" from the file names.
 - Added tests.
+
+## 2026-12-23: faster steps
+
+- On the full export and a four-core machine, step 2 went from 49 to 22 seconds
+  and step 4 from 35 to 14. Every saved file is the same, byte for byte.
+- Step 2 trains the three sizes side by side, one worker each. Step 4 works out
+  the distances between posts once per method instead of once per score, and
+  runs the methods side by side.
+- In step 4 each process gets one thread. Without that limit the processes
+  fought over the cores and the step took four and a half minutes.
+
+## What went wrong, and next time
+
+In the class version:
+
+- The loader read one of ten columns, so every title was dropped, and posts
+  with quotation marks fell apart. Nothing complained.
+- Methods were compared by silhouette, which measures each one in its own
+  space and can't rank them.
+- Blank posts became the words "none" and "nan", and made a neat group.
+
+Next time:
+
+- Print ten rows after loading and read them before doing anything else.
+- Pick an outside check, here the subreddit, before looking at any score.
+- Include a random baseline and a simple one from the start.
+- Run several seeds before saying that one method is better.
