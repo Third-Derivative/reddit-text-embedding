@@ -49,6 +49,11 @@ def test_null_is_not_the_letter_n():
     assert parse_dump('"N",\\N\n') == [['N', None]]
 
 
+def test_last_row_survives_an_empty_field_at_the_end():
+    assert parse_dump('"a","b"\n"c",') == [['a', 'b'], ['c', '']]
+    assert parse_dump('"a",\n') == [['a', '']]
+
+
 def test_broken_dump_is_refused(tmp_path):
     path = tmp_path / 'bad.csv'
     path.write_text('"a","b"\n', encoding='utf-8')

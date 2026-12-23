@@ -31,6 +31,22 @@
 - In step 4 each process gets one thread. Without that limit the processes
   fought over the cores and the step took four and a half minutes.
 
+## 2026-12-23: every number checked a second way
+
+- Row counts, silhouettes and matches with the subreddits were worked out again
+  with separate code. All agree, for the blank, published and corrected runs.
+- Of the 8,394 rows without text only 2,351 were posts. The other 6,043 were
+  pieces of posts that the loader broke apart.
+- The loader also lost 28 posts that have text and no quotation mark.
+- "Neither method beat sorting by length" holds for the average, not for every
+  number of groups. The README now says where it holds.
+- New yardstick: "has a body or not" scores 0.34 on all posts, above every
+  method.
+- Plain counts win on the published rows too, so the win doesn't come from the
+  corrected loader.
+- A dump that ends on an empty field lost its last row. It no longer does. The
+  real export doesn't end that way.
+
 ## What went wrong, and next time
 
 In the class version:
