@@ -1,0 +1,7 @@
+work/
+*.pkl
+*.model
+*.npy
+data/reddit_posts*
+__pycache__/
+.pytest_cache/
